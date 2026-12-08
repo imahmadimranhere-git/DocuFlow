@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuFlow Pro — All-in-One File Converter & PDF Studio</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Client-Side Document & PDF Processing Libraries (Zero Backend Required!) -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated Ambient Background -->
+  <div class="ambient-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#" class="brand" id="resetHomeBtn">
+        <div class="brand-icon">
+          <i class="fa-solid fa-layer-group"></i>
+        </div>
+        <div class="brand-text">
+          <span>DocuFlow</span><span class="badge-pro">PRO</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <button class="nav-filter active" data-category="all">All Tools</button>
+        <button class="nav-filter" data-category="to-pdf">Convert to PDF</button>
+        <button class="nav-filter" data-category="from-pdf">Convert from PDF</button>
+        <button class="nav-filter" data-category="image">Image Studio</button>
+        <button class="nav-filter" data-category="edit">Edit & Organize PDF</button>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="privacy-pill" title="All files are processed 100% locally in your browser">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>100% Client-Side</span>
+        </div>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle Dark Mode">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-wrapper">
+    <!-- Hero Section -->
+    <section class="hero-section reveal-up" id="heroSection">
+      <div class="hero-badge">
+        <span class="pulse-dot"></span> Fast, Secure & Browser-Based Document Engine
+      </div>
+      <h1>Every tool you need to work with <span class="gradient-text">Files & PDFs</span> in one place</h1>
+      <p class="hero-subtitle">
+        Convert Word, Excel, PowerPoint, and Images seamlessly, or edit, merge, split, watermark, and sign PDFs directly in your browser with zero server uploads.
+      </p>
+
+      <!-- Search & Quick Filter Bar -->
+      <div class="search-bar-wrapper">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="toolSearchInput" placeholder="Search tools (e.g., Word to PDF, PDF to Excel, JPG to PNG, Edit PDF)..." />
+        <kbd>Ctrl + K</kbd>
+      </div>
+    </section>
+
+    <!-- Tools Grid -->
+    <section class="tools-section" id="toolsSection">
+      <div class="tools-grid" id="toolsGrid">
+        <!-- Cards injected dynamically via app.js -->
+      </div>
+    </section>
+
+    <!-- Active Workspace Modal / Section -->
+    <section class="workspace-section hidden" id="workspaceSection">
+      <div class="workspace-header">
+        <button class="btn-back" id="backToToolsBtn">
+          <i class="fa-solid fa-arrow-left"></i> All Tools
+        </button>
+        <div class="workspace-title-group">
+          <div class="ws-icon" id="wsIcon"><i class="fa-solid fa-file-pdf"></i></div>
+          <div>
+            <h2 id="wsTitle">Tool Name</h2>
+            <p id="wsDesc">Tool description goes here</p>
+          </div>
+        </div>
+        <div class="ws-step-indicator">
+          <span class="step active" id="step1Badge">1. Upload</span>
+          <i class="fa-solid fa-chevron-right"></i>
+          <span class="step" id="step2Badge">2. Configure</span>
+          <i class="fa-solid fa-chevron-right"></i>
+          <span class="step" id="step3Badge">3. Download</span>
+        </div>
+      </div>
+
+      <!-- Dropzone Area -->
+      <div class="dropzone-card" id="dropzoneArea">
+        <input type="file" id="fileInput" hidden />
+        <div class="dropzone-content">
+          <div class="upload-orbit">
+            <div class="orbit-ring"></div>
+            <div class="upload-icon-circle" id="dropzoneIcon">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+          </div>
+          <h3 id="dropzoneHeading">Select files or drag & drop here</h3>
+          <p id="dropzoneSubtext">Supports high-speed local conversion with instant download</p>
+          <button class="btn-primary btn-lg" id="selectFilesBtn">
+            <i class="fa-solid fa-folder-open"></i> Choose File(s)
+          </button>
+          <div class="supported-formats" id="supportedFormatsTag">Accepted: .PDF</div>
+        </div>
+      </div>
+
+      <!-- Interactive Workspace Stage (Visible after file upload) -->
+      <div class="stage-container hidden" id="stageContainer">
+        <!-- File Queue & Options Panel -->
+        <div class="stage-grid">
+          <div class="stage-preview-pane">
+            <div class="pane-header">
+              <h4><i class="fa-solid fa-file-lines"></i> Selected Files & Live Preview</h4>
+              <button class="btn-sm btn-outline" id="addMoreFilesBtn">
+                <i class="fa-solid fa-plus"></i> Add More
+              </button>
+            </div>
+            <div class="file-list" id="fileList"></div>
+
+            <!-- Interactive PDF Editor Canvas (Shown specifically for Edit PDF tool) -->
+            <div class="pdf-editor-board hidden" id="pdfEditorBoard">
+              <div class="editor-toolbar">
+                <div class="toolbar-group">
+                  <button class="tool-btn active" data-edtool="text" title="Add Text"><i class="fa-solid fa-font"></i> Text</button>
+                  <button class="tool-btn" data-edtool="highlight" title="Highlight Area"><i class="fa-solid fa-highlighter"></i> Highlight</button>
+                  <button class="tool-btn" data-edtool="draw" title="Freehand Draw / Sign"><i class="fa-solid fa-pen-nib"></i> Draw / Sign</button>
+                  <button class="tool-btn" data-edtool="rect" title="Whiteout / Redact Box"><i class="fa-solid fa-square"></i> Box</button>
+                </div>
+                <div class="toolbar-group">
+                  <input type="color" id="editorColorPicker" value="#e11d48" title="Pick Color" />
+                  <select id="editorFontSize" title="Font / Brush Size">
+                    <option value="14">14px</option>
+                    <option value="18" selected>18px</option>
+                    <option value="24">24px</option>
+                    <option value="32">32px</option>
+                  </select>
+                  <button class="tool-btn" id="undoCanvasBtn" title="Undo Last Action"><i class="fa-solid fa-rotate-left"></i></button>
+                  <button class="tool-btn" id="clearCanvasBtn" title="Clear Annotations"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <div class="toolbar-group page-nav">
+                  <button class="tool-btn" id="prevPdfPage"><i class="fa-solid fa-chevron-left"></i></button>
+                  <span id="pdfPageIndicator">Page 1 / 1</span>
+                  <button class="tool-btn" id="nextPdfPage"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+              </div>
+              <div class="editor-hint">
+                <i class="fa-solid fa-circle-info"></i> Click anywhere on the PDF page to add text, or drag to draw/highlight. Changes embed directly into the exported PDF!
+              </div>
+              <div class="canvas-scroll-wrapper">
+                <div class="canvas-stack" id="canvasStack">
+                  <canvas id="pdfRenderCanvas"></canvas>
+                  <canvas id="pdfAnnotCanvas"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tool Settings & Action Sidebar -->
+          <div class="stage-controls-pane">
+            <div class="pane-header">
+              <h4><i class="fa-solid fa-sliders"></i> Conversion & Tool Settings</h4>
+            </div>
+
+            <div class="dynamic-options" id="dynamicOptions">
+              <!-- Tool-specific options injected here -->
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-wrapper hidden" id="progressWrapper">
+              <div class="progress-label">
+                <span id="progressStatusText">Processing file...</span>
+                <span id="progressPercent">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+
+            <button class="btn-primary btn-convert" id="processActionBtn">
+              <span id="processBtnText">Convert Now</span>
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </button>
+
+            <!-- Download Ready Card -->
+            <div class="result-card hidden" id="resultCard">
+              <div class="result-icon">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <h4>Your File is Ready!</h4>
+              <p id="resultSummary">Processed cleanly in 0.4s</p>
+              <button class="btn-success btn-lg" id="downloadResultBtn">
+                <i class="fa-solid fa-download"></i> Download Output File
+              </button>
+              <button class="btn-ghost" id="startOverBtn">Convert Another File</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Highlight Strip -->
+    <section class="features-strip reveal-up" id="featuresStrip">
+      <div class="feature-item">
+        <div class="f-icon red"><i class="fa-solid fa-bolt"></i></div>
+        <div>
+          <h4>Instant Local Engine</h4>
+          <p>Zero upload wait times. Conversion happens right inside your browser memory.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="f-icon blue"><i class="fa-solid fa-lock"></i></div>
+        <div>
+          <h4>Bank-Grade Privacy</h4>
+          <p>Your sensitive contracts, spreadsheets, and PDFs never leave your device.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="f-icon emerald"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        <div>
+          <h4>Studio PDF Editor</h4>
+          <p>Annotate, sign, highlight, watermark, rotate, and merge documents effortlessly.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <i class="fa-solid fa-layer-group"></i> <strong>DocuFlow Pro</strong> — Modern Document & File Conversion Suite
+      </div>
+      <p class="footer-note">Built with HTML5, CSS3 & Vanilla JavaScript • Client-Side Powered</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
